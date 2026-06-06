@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>구스구스덕 치킨 모드 팀 랜덤 뽑기</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght=500;900&family=Noto+Sans+KR:wght=500;900&family=Permanent+Marker&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #121021;
+            color: #fff;
+            font-family: 'Noto Sans KR', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px 20px 40px 20px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #00fff2;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .control-panel {
+            margin-bottom: 30px;
+            z-index: 10;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .speed-panel {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 900;
+        }
+
+        .speed-label {
+            font-size: 0.85rem;
+            color: #00fff2;
+            text-shadow: 0 0 5px rgba(0, 255, 242, 0.5);
+            margin-right: 4px;
+        }
+
+        .speed-select {
+            background: #0d0b18;
+            color: #fff;
+            border: 1px solid #00fff2;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 900;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .gacha-btn {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 900;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            position: relative;
+        }
+
+        .gacha-btn:disabled {
+            background: #22222b !important;
+            color: #555565 !important;
+            border: 1px solid #333344 !important;
+            transform: none !important;
+            cursor: not-allowed !important;
+        }
+
+        #start-btn {
+            background: linear-gradient(45deg, #7f00ff, #ff007f);
+            color: #ffffff;
+        }
+        #start-btn:hover:not(:disabled) { transform: scale(1.05); }
+
+        #stop-leaders-btn {
+            background: #ffcc00;
+            color: #000000;
+        }
+        #stop-leaders-btn:hover:not(:disabled) { transform: scale(1.05); }
+
+        #stop-members-btn {
+            background: #00fff2;
+            color: #000000;
+        }
+        #stop-members-btn:hover:not(:disabled) { transform: scale(1.05); }
+
+        .save-container {
+            margin-top: 20px;
+            display: none;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .save-btn-bottom {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 900;
+            padding: 10px 24px;
+            border: 2px solid #ff0055;
+            background: rgba(255, 0, 85, 0.1);
+            color: #ff0055;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .save-btn-bottom:hover {
+            background: #ff0055;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .capture-wrapper {
+            padding: 30px 40px 40px 40px;
+            background: #0d0b18;
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .capture-title {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #00fff2;
+            text-shadow: 0 0 10px rgba(0, 255, 242, 0.6);
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .teams-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            width: 100%;
+        }
+
+        .team-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 25px 15px;
+            width: 359px;
+            height: 530px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+        }
+
+        .slots {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+
+        #team-1 { border-color: #ff3366; }
+        #team-2 { border-color: #33ccff; }
+        #team-3 { border-color: #ffcc00; }
+
+        .team-title-wrap {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+        }
+
+        .team-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-align: center;
+            text-shadow: 0 0 10px currentColor;
+            cursor: pointer;
+            border-bottom: 1px dashed transparent;
+            transition: border-color 0.2s;
+        }
+        .team-title:hover { border-color: currentColor; }
+
+        .team-title-input {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: #fff;
+            width: 90%;
+            height: 100%;
+            outline: none;
+        }
+        #team-1 .team-title, #team-1 .team-title-input { color: #ff3366; }
+        #team-2 .team-title, #team-2 .team-title-input { color: #33ccff; }
+        #team-3 .team-title, #team-3 .team-title-input { color: #ffcc00; }
+
+        .card-slot { width: 325px; height: 85px; position: relative; overflow: hidden; border-radius: 14px; margin: 0 auto; }
+
+        .static-card {
+            width: 100%; height: 100%; position: relative; border-radius: 14px;
+            display: flex; align-items: center; justify-content: flex-start; padding: 0 18px;
+            opacity: 0.2; border: 2px dashed #444; background: rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+
+        .slot-roulette-container {
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            display: none;
+            overflow: hidden; 
+            align-items: center; 
+            justify-content: center;
+            z-index: 2; 
+            background: #0d0b18;
+            border-radius: 12px;
+        }
+
+        .roulette-image-track {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            transform: translateY(0);
+        }
+        
+        .roulette-image-track-item {
+            width: 100%; 
+            height: 85px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            flex-shrink: 0;
+        }
+
+        .roulette-image-view {
+            width: 52px; 
+            height: 52px; 
+            border-radius: 50%; 
+            object-fit: cover;
+            border: 2px solid #ff007f; 
+            background-color: #222;
+        }
+
+        .static-card.roulette-active { 
+            opacity: 1 !important; 
+            border: 2px solid #ff007f !important; 
+        }
+        .static-card.roulette-active .back-logo { display: none; }
+        .static-card.roulette-active .slot-roulette-container { display: flex; }
+
+        .static-card.ready {
+            opacity: 1; border: 2px solid #ff007f;
+            background: #1f2d3d; justify-content: center;
+        }
+        
+        .back-logo {
+            font-family: 'Noto Sans KR', sans-serif; font-size: 1.05rem; font-weight: 900;
+            color: #ff007f; letter-spacing: 1px; text-shadow: 0 0 8px rgba(255, 0, 127, 0.8);
+            animation: textPulse 1.5s infinite; text-align: center; user-select: none;
+        }
+
+        .static-card.opening { opacity: 0 !important; visibility: hidden; }
+        .static-card.revealed { opacity: 1; border: 2px solid var(--border-color); background: var(--bg-color); box-shadow: 0 0 10px var(--shadow-color); }
+
+        .profile-area { display: flex; align-items: center; gap: 15px; flex: 1; }
+        .profile-img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255, 255, 255, 0.5); background-color: #222; }
+        .leader .profile-img { border-color: #ffd700; }
+        .member .profile-img { border-color: #9370db; }
+
+        .static-card .profile-area, .static-card .badge { display: none; }
+        .static-card.revealed .profile-area, .static-card.revealed .badge { display: flex; }
+
+        .name-tag { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.5px; white-space: nowrap; }
+        .leader .name-tag { color: #ffd700; text-shadow: 0 0 8px rgba(255,215,0,0.5); }
+        
+        .badge { font-size: 0.75rem; font-weight: 900; padding: 5px 12px; border-radius: 6px 14px 6px 14px; margin-left: auto; flex-shrink: 0; position: relative; letter-spacing: 0.5px; }
+        .leader-badge { background: #ffd700; color: #000; }
+        .member-badge { background: #9370db; color: #fff; }
+
+        .gacha-theater {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(5, 4, 12, 0.8);
+            z-index: 1000; display: none; opacity: 0;
+            transition: opacity 0.15s ease-out;
+        }
+
+        .cinema-card { 
+            position: fixed; 
+            width: 450px; 
+            height: 140px; 
+            z-index: 1001; 
+            border-radius: 14px; 
+            display: none;
+            align-items: center; 
+            padding: 0 25px;
+            transform-origin: center center;
+            background: #000;
+        }
+        
+        .cinema-card.back-state {
+            background: #1c2833 !important; 
+            border: 3px solid #ff007f !important; 
+            justify-content: center;
+        }
+
+        .cinema-card.front-state {
+            justify-content: flex-start; 
+            gap: 20px;
+        }
+
+        .cinema-card.leader.front-state { background: #2d2510; border: 3px solid #ffd700; }
+        .cinema-card.member.front-state { background: #1f1430; border: 3px solid #9370db; }
+        
+        .cinema-card .profile-img { width: 75px; height: 75px; flex-shrink: 0; display: none; }
+        .cinema-card .name-tag { font-size: 1.7rem; display: none; }
+        .cinema-card .badge { font-size: 0.9rem; padding: 5px 14px; display: none; }
+        
+        .cinema-card.front-state .back-logo { display: none; }
+        .cinema-card.front-state .profile-img,
+        .cinema-card.front-state .name-tag,
+        .cinema-card.front-state .badge { display: block; }
+
+        @keyframes textPulse { 0%, 100% { opacity: 0.6; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+
+        .footer-credit {
+            margin-top: 40px;
+            font-size: 0.65rem;
+            font-family: 'Orbitron', 'Noto Sans KR', sans-serif;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 1.5px;
+            text-align: center;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gacha-theater" id="theater"></div>
+    <div class="cinema-card" id="global-cinema-card"></div>
+
+    <h1>🎰 구구덕 팀 랜덤뽑기 🎰</h1>
+
+    <div class="control-panel">
+        <button class="gacha-btn" id="start-btn" onclick="startInfiniteRoulette()">룰렛 돌리기</button>
+        <button class="gacha-btn" id="stop-leaders-btn" onclick="stopLeadersOnly()" disabled>팀장 공개</button>
+        <button class="gacha-btn" id="stop-members-btn" onclick="stopMembersOnly()" disabled>팀원 공개</button>
+        
+        <div class="speed-panel">
+            <span class="speed-label">공개 속도</span>
+            <select class="speed-select" id="gacha-speed">
+                <option value="1">1배속</option>
+                <option value="2">2배속</option>
+                <option value="4">4배속</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="capture-wrapper" id="final-capture-zone">
+        <div class="capture-title">(팀장 or 팀원 선공개 가능)</div>
+        
+        <div class="teams-container">
+            <div class="team-box" id="team-1">
+                <div class="team-title-wrap" id="title-wrap-1">
+                    <div class="team-title" id="title-1" onclick="makeTitleEditable(1)">1 팀</div>
+                </div>
+                <div class="slots" id="slots-1"></div>
+            </div>
+            <div class="team-box" id="team-2">
+                <div class="team-title-wrap" id="title-wrap-2">
+                    <div class="team-title" id="title-2" onclick="makeTitleEditable(2)">2 팀</div>
+                </div>
+                <div class="slots" id="slots-2"></div>
+            </div>
+            <div class="team-box" id="team-3">
+                <div class="team-title-wrap" id="title-wrap-3">
+                    <div class="team-title" id="title-3" onclick="makeTitleEditable(3)">3 팀</div>
+                </div>
+                <div class="slots" id="slots-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="save-container" id="bottom-save-panel">
+        <button class="save-btn-bottom" onclick="saveTeamAsScreenshot()">📸 결과 저장하기</button>
+    </div>
+
+    <div class="footer-credit">Random Team Generator. Made by Sinon</div>
+
+    <script>
+        const MEN_NAMES = [
+            { name: "밴드", img: "man1.png" },
+            { name: "두달", img: "man2.png" },
+            { name: "석시문", img: "man3.png" }
+        ]; 
+        const WOMEN_NAMES = [
+            { name: "소댕", img: "girl1.png" },
+            { name: "도이지", img: "girl2.png" },
+            { name: "몽몽티", img: "girl3.png" },
+            { name: "흐여름", img: "girl4.png" },
+            { name: "해파린", img: "girl5.png" },
+            { name: "다채롬", img: "girl6.png" },
+            { name: "찌밍", img: "girl7.png" },
+            { name: "윤비샤", img: "girl8.png" },
+            { name: "희호", img: "girl9.png" }
+        ];
+
+        const ALL_PROFILE_IMAGES = [...MEN_NAMES, ...WOMEN_NAMES].map(item => item.img);
+
+        let globalGachaData = {};
+        let isSystemProcessing = false;
+        
+        let leadersFinished = false;
+        let membersFinished = false;
+
+        let currentTeamNames = { 1: "1 팀", 2: "2 팀", 3: "3 팀" };
+        let teamLeaderNames = { 1: "", 2: "", 3: "" };
+        let rouletteAnimationId = null;
+        let lastRouletteTime = 0;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateRouletteTrackHTML() {
+            let html = '<div class="roulette-image-track">';
+            const dynamicTrackImages = shuffle([...ALL_PROFILE_IMAGES]);
+            dynamicTrackImages.push(dynamicTrackImages[0]); 
+            dynamicTrackImages.forEach(imgSrc => {
+                html += `<div class="roulette-image-track-item"><img src="${imgSrc}" class="roulette-image-view"></div>`;
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function initSlots() {
+            if(rouletteAnimationId) {
+                cancelAnimationFrame(rouletteAnimationId);
+                rouletteAnimationId = null;
+            }
+            currentTeamNames = { 1: "1 팀", 2: "2 팀", 3: "3 팀" };
+            leadersFinished = false;
+            membersFinished = false;
+            document.getElementById('bottom-save-panel').style.display = 'none';
+
+            for (let t = 1; t <= 3; t++) {
+                const wrap = document.getElementById(`title-wrap-${t}`);
+                wrap.innerHTML = `<div class="team-title" id="title-${t}" onclick="makeTitleEditable(${t})">${currentTeamNames[t]}</div>`;
+                
+                const slotContainer = document.getElementById(`slots-${t}`);
+                slotContainer.innerHTML = '';
+                for (let i = 0; i < 4; i++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'card-slot';
+                    slot.innerHTML = `
+                        <div class="static-card" id="card-${t}-${i}">
+                            <div class="back-logo">구구덕 랜덤팀</div>
+                            <div class="slot-roulette-container">${generateRouletteTrackHTML()}</div>
+                            <div class="profile-area">
+                                <img src="" class="profile-img" alt="프로필">
+                                <span class="name-tag">-</span>
+                            </div>
+                            <span class="badge">-</span>
+                        </div>
+                    `;
+                    slotContainer.appendChild(slot);
+                }
+            }
+        }
+
+        function makeTitleEditable(teamId) {
+            if(isSystemProcessing) return;
+            const titleEl = document.getElementById(`title-${teamId}`);
+            if(!titleEl) return; 
+            
+            const currentText = titleEl.innerText;
+            const wrap = document.getElementById(`title-wrap-${teamId}`);
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'team-title-input';
+            input.value = currentText;
+            
+            wrap.innerHTML = '';
+            wrap.appendChild(input);
+            input.focus();
+            
+            input.onblur = function() { finalizeTitleUpdate(teamId, this.value); };
+            input.onkeydown = function(e) { if(e.key === 'Enter') { finalizeTitleUpdate(teamId, this.value); } };
+        }
+
+        function finalizeTitleUpdate(teamId, newValue) {
+            const wrap = document.getElementById(`title-wrap-${teamId}`);
+            const text = newValue.trim() === "" ? `${teamId} 팀` : newValue.trim();
+            currentTeamNames[teamId] = text;
+            wrap.innerHTML = `<div class="team-title" id="title-${teamId}" onclick="makeTitleEditable(${teamId})">${text}</div>`;
+        }
+
+        function updateRouletteTracks(timestamp) {
+            if (!isSystemProcessing) return;
+            if (!lastRouletteTime) lastRouletteTime = timestamp;
+            const delta = timestamp - lastRouletteTime;
+            lastRouletteTime = timestamp;
+
+            const tracks = document.querySelectorAll('.static-card.roulette-active .roulette-image-track');
+            const speedOffset = Math.min(delta * 0.4, 15); 
+            tracks.forEach(track => {
+                let curY = track._curY || 0;
+                curY -= speedOffset;
+                if (curY <= -85) {
+                    curY = 0;
+                }
+                track._curY = curY;
+                track.style.transform = `translateY(${curY}px)`;
+            });
+            rouletteAnimationId = requestAnimationFrame(updateRouletteTracks);
+        }
+
+        function startInfiniteRoulette() {
+            if(isSystemProcessing) return;
+            isSystemProcessing = true;
+            lastRouletteTime = 0;
+            
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('stop-leaders-btn').disabled = false;
+            document.getElementById('stop-members-btn').disabled = false;
+            
+            initSlots(); 
+
+            const shuffledMen = shuffle([...MEN_NAMES]);
+            const shuffledWomen = shuffle([...WOMEN_NAMES]);
+
+            const teams = [
+                { leader: shuffledMen[0], members: shuffledWomen.slice(0, 3) },
+                { leader: shuffledMen[1], members: shuffledWomen.slice(3, 6) },
+                { leader: shuffledMen[2], members: shuffledWomen.slice(6, 9) }
+            ];
+
+            for (let t = 0; t < 3; t++) {
+                teamLeaderNames[t + 1] = teams[t].leader.name;
+            }
+
+            const allCards = document.querySelectorAll('.static-card');
+            allCards.forEach(card => card.classList.add('roulette-active'));
+
+            for (let t = 0; t < 3; t++) {
+                bindDataToCard(t + 1, 0, teams[t].leader.name, teams[t].leader.img, "팀장", "leader");
+                for (let m = 0; m < 3; m++) {
+                    bindDataToCard(t + 1, m + 1, teams[t].members[m].name, teams[t].members[m].img, "팀원", "member");
+                }
+            }
+
+            rouletteAnimationId = requestAnimationFrame(updateRouletteTracks);
+        }
+
+        function bindDataToCard(teamId, slotId, name, imgSrc, role, type) {
+            const cardKey = `card-${teamId}-${slotId}`;
+            const cardEl = document.getElementById(cardKey);
+            
+            globalGachaData[cardKey] = { name: name, img: imgSrc, role: role, type: type, teamId: teamId, slotId: slotId };
+            cardEl.querySelector('.profile-img').src = imgSrc;
+            cardEl.querySelector('.name-tag').innerText = name;
+            const badge = cardEl.querySelector('.badge');
+            badge.innerText = role;
+            badge.className = `badge ${type}-badge`;
+        }
+
+        function stopLeadersOnly() {
+            document.getElementById('stop-leaders-btn').disabled = true;
+            const leaderQueue = [`card-1-0`, `card-2-0`, `card-3-0`];
+            let currentIndex = 0;
+            
+            function triggerNextLeader() {
+                if (currentIndex < leaderQueue.length) {
+                    const nextKey = leaderQueue[currentIndex++];
+                    const cardEl = document.getElementById(nextKey);
+                    if(cardEl && cardEl.classList.contains('roulette-active')) {
+                        cardEl.classList.remove('roulette-active');
+                        cardEl.classList.add('ready');
+                        startGachaAnimation(nextKey, triggerNextLeader);
+                    } else {
+                        triggerNextLeader();
+                    }
+                } else {
+                    leadersFinished = true;
+                    checkBothPartsFinished();
+                }
+            }
+            triggerNextLeader();
+        }
+
+        function stopMembersOnly() {
+            document.getElementById('stop-members-btn').disabled = true;
+            const memberQueue = [];
+            for (let i = 1; i <= 3; i++) {
+                for (let t = 1; t <= 3; t++) {
+                    memberQueue.push(`card-${t}-${i}`);
+                }
+            }
+            let currentIndex = 0;
+            
+            function triggerNextMember() {
+                if (currentIndex < memberQueue.length) {
+                    const nextKey = memberQueue[currentIndex++];
+                    const cardEl = document.getElementById(nextKey);
+                    if(cardEl && cardEl.classList.contains('roulette-active')) {
+                        cardEl.classList.remove('roulette-active');
+                        cardEl.classList.add('ready');
+                        startGachaAnimation(nextKey, triggerNextMember);
+                    } else {
+                        triggerNextMember();
+                    }
+                } else {
+                    membersFinished = true;
+                    checkBothPartsFinished();
+                }
+            }
+            triggerNextMember();
+        }
+
+        function checkBothPartsFinished() {
+            if (leadersFinished && membersFinished) {
+                isSystemProcessing = false;
+                if(rouletteAnimationId) cancelAnimationFrame(rouletteAnimationId);
+                document.getElementById('start-btn').disabled = false;
+                document.getElementById('start-btn').innerText = "다시 돌리기";
+                document.getElementById('bottom-save-panel').style.display = 'flex';
+            }
+        }
+
+        function startGachaAnimation(cardKey, onCompleteCallback = null) {
+            const originCard = document.getElementById(cardKey);
+            const data = globalGachaData[cardKey];
+            const speedRatio = parseFloat(document.getElementById('gacha-speed').value) || 1;
+
+            const theater = document.getElementById('theater');
+            const cinema = document.getElementById('global-cinema-card');
+            
+            const rect = originCard.getBoundingClientRect();
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            const cWidth = 450; const cHeight = 140;
+            const cTop = centerY - (cHeight / 2); const cLeft = centerX - (cWidth / 2);
+            
+            const startX = rect.left - cLeft + (rect.width - cWidth) / 2;
+            const startY = rect.top - cTop + (rect.height - cHeight) / 2;
+            const targetScale = rect.width / cWidth;
+
+            cinema.className = `cinema-card back-state ${data.type}`;
+            cinema.innerHTML = `<div class="back-logo" style="font-size:1.8rem; letter-spacing:2px; font-weight:900; color:#ff007f; text-shadow:0 0 8px rgba(255,0,127,0.8);">구구덕 랜덤팀</div>`;
+            cinema.style.top = cTop + "px";
+            cinema.style.left = cLeft + "px";
+            
+            cinema.style.transform = `translate(${startX}px, ${startY}px) scale(${targetScale})`;
+            cinema.style.opacity = "1";
+            cinema.style.display = 'flex';
+            originCard.classList.add('opening');
+            
+            theater.style.display = 'block';
+            theater.style.opacity = "1";
+
+            let startTime = null;
+            
+            const durationMove = 400 / speedRatio;   
+            const durationFlip = 350 / speedRatio;   
+            const durationStay = 1000 / speedRatio;  
+            const durationReturn = 400 / speedRatio; 
+
+            function stepMove(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                let progress = Math.min(elapsed / durationMove, 1);
+                
+                const ease = progress * (2 - progress); 
+                const curX = startX * (1 - ease);
+                const curY = startY * (1 - ease);
+                const curScale = targetScale + (1.1 - targetScale) * ease;
+
+                cinema.style.transform = `translate(${curX}px, ${curY}px) scale(${curScale})`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(stepMove);
+                } else {
+                    startTime = null;
+                    requestAnimationFrame(stepFlip);
+                }
+            }
+
+            function stepFlip(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                let progress = Math.min(elapsed / durationFlip, 1);
+                
+                let scaleX = 1 - (progress * 2); 
+                if (scaleX < 0) scaleX = Math.abs(scaleX); 
+
+                if (progress >= 0.5 && cinema.classList.contains('back-state')) {
+                    cinema.classList.remove('back-state');
+                    cinema.classList.add('front-state');
+                    cinema.innerHTML = `
+                        <img src="${data.img}" class="profile-img" alt="프로필">
+                        <span class="name-tag">${data.name}</span>
+                        <span class="badge ${data.type}-badge">${data.role}</span>
+                    `;
+                }
+
+                cinema.style.transform = `translate(0px, 0px) scale(${1.15 * scaleX}, 1.15)`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(stepFlip);
+                } else {
+                    cinema.style.transform = `translate(0px, 0px) scale(1.15, 1.15)`;
+                    setTimeout(() => {
+                        startTime = null;
+                        theater.style.opacity = "0";
+                        setTimeout(() => { theater.style.display = 'none'; }, 100);
+                        requestAnimationFrame(stepReturn);
+                    }, durationStay);
+                }
+            }
+
+            function stepReturn(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                let progress = Math.min(elapsed / durationReturn, 1);
+
+                const ease = progress * (2 - progress);
+                const curX = startX * ease;
+                const curY = startY * ease;
+                const curScale = 1.15 - (1.15 - targetScale) * ease;
+                cinema.style.opacity = 1 - progress;
+
+                cinema.style.transform = `translate(${curX}px, ${curY}px) scale(${curScale})`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(stepReturn);
+                } else {
+                    cinema.style.display = 'none';
+                    
+                    originCard.classList.remove('opening', 'ready');
+                    const slotLogo = originCard.querySelector('.back-logo');
+                    if(slotLogo) slotLogo.remove(); 
+                    
+                    originCard.classList.add('revealed', data.type);
+                    applyCardStyles(originCard, data);
+
+                    if(onCompleteCallback) onCompleteCallback();
+                }
+            }
+
+            requestAnimationFrame(stepMove);
+        }
+
+        function applyCardStyles(cardEl, data) {
+            let borderColor = '#9370db', bgColor = 'rgba(147,112,219,0.15)', shadowColor = 'rgba(147,112,219,0.3)';
+            if(data.type === 'leader') {
+                borderColor = '#ffd700';
+                bgColor = 'rgba(255,215,0,0.15)';
+                shadowColor = 'rgba(255, 215, 0, 0.4)';
+                
+                currentTeamNames[data.teamId] = `${teamLeaderNames[data.teamId]} 팀`;
+                const titleZone = document.getElementById(`title-${data.teamId}`);
+                if(titleZone) titleZone.innerText = currentTeamNames[data.teamId];
+            }
+            cardEl.style.setProperty('--border-color', borderColor);
+            cardEl.style.setProperty('--bg-color', bgColor);
+            cardEl.style.setProperty('--shadow-color', shadowColor);
+        }
+
+        function saveTeamAsScreenshot() {
+            const captureZone = document.getElementById('final-capture-zone');
+            const options = { scale: 3, backgroundColor: "#0d0b18", useCORS: false, logging: false };
+            html2canvas(captureZone, options).then(canvas => {
+                const link = document.createElement('a');
+                link.download = '구구덕-치킨모드-팀-명단.png';
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+            });
+        }
+
+        window.onload = initSlots;
+    </script>
+</body>
+</html>
